@@ -88,3 +88,4 @@ Os campos estão em [docs/formato.md](docs/formato.md). Como o catálogo é assi
 ## Licença
 
 O código e os pacotes daqui são [MIT](LICENSE), menos quando o `package.yaml` disser outra.
+
