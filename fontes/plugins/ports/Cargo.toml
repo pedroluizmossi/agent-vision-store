@@ -1,0 +1,23 @@
+[package]
+name = "ports"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "O plugin Portas da loja do agent-vision. Compile com ../compilar.sh ports."
+
+[dependencies]
+av-plugin-sdk = { path = "sdk" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Threading"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+
+[workspace]

@@ -1,0 +1,27 @@
+about:
+  pt: "Só para Windows. Mostra quais ferramentas os agents acham no seu computador, quais estão instaladas mas eles ainda não veem, e as configurações do Windows que costumam atrapalhar. Ele não instala nem muda nada."
+  en: "Windows only. Shows which tools agents can find on your computer, which ones are installed but not visible to them yet, and the Windows settings that often get in the way. It does not install or change anything."
+uses:
+  - pt: "Veja por que um agent diz que um comando não existe."
+    en: "See why an agent says a command does not exist."
+  - pt: "Copie o comando que resolve e rode você mesmo."
+    en: "Copy the command that fixes it and run it yourself."
+  - pt: "Leve o diagnóstico para a conversa e peça ajuda."
+    en: "Take the diagnosis to the conversation and ask for help."
+cover:
+  kind: image
+  file: cover
+  alt:
+    pt: "O aviso de que três ferramentas esperam o app reabrir"
+    en: "The notice that three tools are waiting for the app to reopen"
+shots:
+  - file: tools
+    alt:
+      pt: "O diagnóstico inteiro, com o que resolver primeiro no alto"
+      en: "The whole diagnosis, with what to fix first at the top"
+changes:
+  - version: 0.1.0
+    date: 2027-01-01
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

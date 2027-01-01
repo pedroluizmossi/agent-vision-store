@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: environment-plugin
+version: 0.1.0
+name: { pt: Ambiente, en: Environment }
+summary:
+  pt: Quais ferramentas os agents acham no seu Windows, e como resolver o que falta
+  en: Which tools agents can find on your Windows, and how to fix what is missing
+author: pedroluizmossi
+license: MIT
+min_app: 0.45.0
+items:
+  - type: plugin
+    id: environment
+    path: plugin
+    needs: { pt: "Windows 10 ou 11. No Linux, só avisa que não funciona", en: "Windows 10 or 11. On Linux it only says it does not work" }

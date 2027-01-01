@@ -112,11 +112,25 @@ jobs:
       - name: Compilar de novo e comparar com o pacote
         working-directory: fontes/plugins
         run: |
+          different=0
           for manifest in */Cargo.toml; do
             id="$(dirname "$manifest")"
             (cd "$id" && rustup toolchain install && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked)
-            ./compilar.sh "$id" --check
+            ./compilar.sh "$id" --check || {
+              different=1
+              mkdir -p "$RUNNER_TEMP/programas/$id"
+              cp "$id/target/x86_64-unknown-linux-musl/release/$id" "$id/target/x86_64-pc-windows-gnu/release/$id.exe" "$RUNNER_TEMP/programas/$id/"
+            }
           done
+          exit "$different"
+      # Quem não tem um Ubuntu por perto pega daqui os binários deste código e os põe em `packages/<id>-plugin/plugin/bin/`.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: programas
+          path: ${{ runner.temp }}/programas
+          if-no-files-found: ignore
+          retention-days: 7
 
   # No Windows os plugins rodam sem sandbox, com outros caminhos e outro fim de linha.
   plugins-windows:

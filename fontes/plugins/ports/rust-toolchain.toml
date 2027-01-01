@@ -1,0 +1,6 @@
+# A versão exata faz parte do binário: ao mudar, rode ../compilar.sh ports e suba a versão do pacote.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy"]
+targets = ["x86_64-unknown-linux-musl", "x86_64-pc-windows-gnu"]
