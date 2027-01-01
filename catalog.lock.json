@@ -116,6 +116,13 @@
       "min_app": "0.45.0"
     }
   },
+  "environment-plugin": {
+    "0.1.0": {
+      "sha256": "451589739be3d16c4529a8abec13da2438fe7bff3ece0c0abac762073dac6808",
+      "size": 1228913,
+      "min_app": "0.45.0"
+    }
+  },
   "excalidraw-plugin": {
     "0.2.3": {
       "sha256": "39d818071a132893b4480c8553189d979e40e941c889192ebe6a87cc5695c7c8",
@@ -228,6 +235,13 @@
       "sha256": "0d0a908d3379e0f3d494332e50eb2312a4d7fe8ba6397599bf8281a61bd77b6b",
       "size": 10263,
       "min_app": "0.45.1"
+    }
+  },
+  "ports-plugin": {
+    "0.1.0": {
+      "sha256": "b0c10d475b510c0745eff18637dff3dbe9128da38d20f6991b4ec08177cc913f",
+      "size": 1157228,
+      "min_app": "0.45.0"
     }
   },
   "quiet-kit": {
