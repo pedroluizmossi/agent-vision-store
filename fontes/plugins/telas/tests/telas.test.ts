@@ -1,4 +1,4 @@
-// As telas do Explorador, do Git e da Pesquisa, com o app e o daemon simulados: o HTML dos plugins roda como está.
+// As telas do Explorador, do Git, da Pesquisa, do Ambiente e do Portas, com o app e o daemon simulados: o HTML dos plugins roda como está.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, mock, test } from "node:test";
@@ -324,4 +324,43 @@ test("Novo arquivo depois de uma busca nasce ao lado do arquivo escolhido, no pr
   input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
   await t.waitFor(() => assert.ok(create.mock.callCount()));
   assert.partialDeepStrictEqual((create.mock.calls as any)[0].arguments[0], { project: B.id, path: "src/novo.ts" });
+});
+
+const port = (port: number, name: string, kind: string, extra = {}) => ({ port, pid: port + 1, name, kind, exposed: false, path: null, command: `"C:\\x\\${name}" serve ${port}`, started: 1_700_000_000_000, ...extra });
+
+test("o Portas só encerra depois do sim, e não oferece isso no Windows nem no agent-vision", async (t) => {
+  const stop = mock.fn(() => ({ stopped: true }));
+  const { $, type, window } = await open("ports", { state: () => ({ ports: [port(3000, "node.exe", "dev"), port(7317, "av.exe", "agent_vision"), port(135, "<b>svchost</b>", "system")] }), stop });
+  await t.waitFor(() => has($("body").textContent, "3000"));
+  const stops = [...window.document.querySelectorAll(".stop")] as any[];
+  assert.deepEqual(stops.map((button) => button.getAttribute("aria-label")), ["Encerrar node, porta 3000"]);
+  has($("body").textContent, "<b>svchost</b>");
+  assert.equal($("body").querySelector("li p").textContent, "serve 3000");
+  const dialog = () => window.document.querySelector('[data-slot="alert-dialog-description"]');
+  const answer = (text: string) => ([...window.document.querySelectorAll("button")].filter((el: any) => el.textContent.trim() === text && !el.classList.contains("stop")).at(-1) as any).click();
+  stops[0].click();
+  await t.waitFor(() => has(dialog()?.textContent ?? "", "3000"));
+  answer("Cancelar");
+  // A resposta do kit chega um instante depois do clique.
+  await new Promise((done) => setTimeout(done, 200));
+  assert.equal(stop.mock.callCount(), 0);
+  stops[0].click();
+  await t.waitFor(() => assert.ok(dialog()));
+  answer("Encerrar");
+  await t.waitFor(() => assert.equal(stop.mock.callCount(), 1));
+  assert.partialDeepStrictEqual((stop.mock.calls as any)[0].arguments[0], { pid: 3001, started: 1_700_000_000_000, port: 3000 });
+  type("filter", "9999");
+  has($("body").textContent, "Ela está livre");
+});
+
+test("o Ambiente junta num aviso só o que depende de reabrir o app, e fala inglês", async (t) => {
+  const tool = (id: string, state: string, extra = {}) => ({ id, name: id, group: "base", state, path: `C:\\${id}.exe`, version: "1.0", install: `winget install ${id}`, ...extra });
+  const state = () => ({ windows: "Windows 11", tools: [tool("git", "restart"), tool("gh", "restart"), tool("node", "ok"), tool("docker", "missing", { path: null, version: null })], settings: [{ id: "long_paths", ok: false, detail: "", fix: "comando", admin: true }] });
+  const { $, update } = await open("environment", { state });
+  await t.waitFor(() => has($("body").textContent, "2 ferramentas"));
+  assert.equal($("body").textContent.split("Reabra o agent-vision").length, 2);
+  for (const text of ["1 pronta", "2 pontos de atenção", "1 não instalada", "winget install docker", "administrador"]) has($("body").textContent, text);
+  update({ locale: "en-US" });
+  await t.waitFor(() => has($("body").textContent, "Reopen agent-vision"));
+  lacks($("body").textContent, "Resolva");
 });

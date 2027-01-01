@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: ports-plugin
+version: 0.1.0
+name: { pt: Portas, en: Ports }
+summary:
+  pt: Quem ocupa cada porta do seu Windows, com um botão para encerrar
+  en: What is using each port on your Windows, with a button to stop it
+author: pedroluizmossi
+license: MIT
+min_app: 0.45.0
+items:
+  - type: plugin
+    id: ports
+    path: plugin
+    needs: { pt: "Windows 10 ou 11. No Linux, só avisa que não funciona", en: "Windows 10 or 11. On Linux it only says it does not work" }

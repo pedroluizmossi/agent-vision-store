@@ -1,0 +1,17 @@
+id = "ports"
+name = "Portas"
+version = "0.1.0"
+description = "Quem ocupa cada porta deste Windows, com um botão para encerrar o programa."
+api = 1
+# No Windows, o daemon roda o `bin/ports.exe`. No Linux o plugin só diz que é para Windows.
+command = ["bin/ports"]
+
+[contributes]
+tools = true
+actions = [
+  { id = "ports", label = "Portas", location = "screen", icon = "puzzle", window = true, side = "right" }
+]
+
+[permissions]
+network = false
+scopes = []

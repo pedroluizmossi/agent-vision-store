@@ -1,0 +1,11 @@
+[package]
+name = "av-plugin-sdk"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Cópia de crates/plugin-sdk/src/lib.rs do agent-vision, sem mudanças."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

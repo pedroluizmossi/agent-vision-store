@@ -1,0 +1,27 @@
+about:
+  pt: "Só para Windows. Mostra que programa ocupa cada porta do seu computador e deixa encerrar o que ficou esquecido. Os agents podem consultar as portas, mas só você encerra."
+  en: "Windows only. Shows which program is using each port on your computer and lets you stop what was left running. Agents can look at the ports, but only you can stop a program."
+uses:
+  - pt: "Descubra quem está na porta 3000 quando um servidor não sobe."
+    en: "Find out what is on port 3000 when a server will not start."
+  - pt: "Encerre o programa depois de confirmar, sem abrir o Gerenciador de Tarefas."
+    en: "Stop the program after confirming, without opening Task Manager."
+  - pt: "Programas do Windows e o próprio agent-vision ficam protegidos."
+    en: "Windows programs and agent-vision itself are protected."
+cover:
+  kind: image
+  file: cover
+  alt:
+    pt: "Dois servidores de desenvolvimento, cada um com o botão Encerrar"
+    en: "Two development servers, each with a Stop button"
+shots:
+  - file: stop
+    alt:
+      pt: "A pergunta antes de encerrar o programa da porta 3000"
+      en: "The question before stopping the program on port 3000"
+changes:
+  - version: 0.1.0
+    date: 2027-01-01
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

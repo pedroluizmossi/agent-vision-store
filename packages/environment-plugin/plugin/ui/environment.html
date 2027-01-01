@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<!-- Os componentes `ui-*`, o tema e a ponte `av` vêm do app (kit de interface, docs/referencia/extensoes.md do agent-vision). -->
+<meta name="agent-vision-ui" content="1" />
+<title>Ambiente</title>
+<style>
+  .g { --good: #1a7f37; --warn: #9a6700; --bad: #ad0707; display: flex; flex-direction: column; height: 100%; font-size: .875rem; line-height: 1.45; }
+  [data-theme="dark"] .g { --good: #73c991; --warn: #e2b340; --bad: #e06c5a; }
+  .g [hidden] { display: none; }
+  .g svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .head { display: flex; align-items: center; gap: 6px; padding: 10px 12px 8px; }
+  .head h1 { margin: 0; font-size: .875rem; font-weight: 600; flex: 1; min-width: 0; }
+  .head h1 span { display: block; font-size: .75rem; font-weight: 400; color: var(--ui-muted-foreground); }
+  .g .icon { width: 28px; height: 28px; min-height: 0; padding: 0; flex-shrink: 0; border-color: transparent; background: transparent; box-shadow: none; }
+  .g .icon:hover:not(:disabled) { background: var(--ui-muted); }
+  .body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 12px 16px; }
+  .sum { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 10px; margin-bottom: 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius, 6px); }
+  .sum div { display: flex; align-items: center; gap: 6px; }
+  .sum b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  section + section { margin-top: 16px; }
+  h2 { margin: 0 0 4px; font-size: .75rem; font-weight: 600; color: var(--ui-muted-foreground); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; gap: 9px; padding: 8px 0; border-top: 1px solid var(--ui-border); }
+  li > svg { margin-top: 2px; }
+  .ok { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); } .off { color: var(--ui-muted-foreground); }
+  .text { flex: 1; min-width: 0; }
+  .line { display: flex; align-items: baseline; gap: 8px; }
+  .line b { font-weight: 500; } .line span { color: var(--ui-muted-foreground); font-size: .75rem; margin-left: auto; text-align: end; }
+  .text p { margin: 1px 0 0; color: var(--ui-muted-foreground); font-size: .75rem; overflow-wrap: anywhere; white-space: pre-line; }
+  .cmd { display: flex; align-items: center; gap: 4px; margin-top: 6px; padding-left: 8px; border-radius: var(--ui-radius, 6px); background: var(--ui-muted); }
+  .cmd code { flex: 1; min-width: 0; padding: 4px 0; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: .75rem; overflow-wrap: anywhere; }
+  .g .cmd .icon:hover:not(:disabled) { background: var(--ui-background); }
+  .spin svg { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin svg { animation: none; } }
+  .note { padding: 24px 4px; color: var(--ui-muted-foreground); }
+</style>
+</head>
+<body>
+<div class="g">
+  <div class="head">
+    <h1><i id="title" style="font-style:normal"></i><span id="system"></span></h1>
+    <ui-button><button class="icon" id="send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM9 12h6M12 9v6" /></svg></button></ui-button>
+    <ui-button><button class="icon" id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6" /></svg></button></ui-button>
+  </div>
+  <div class="body" id="body" aria-live="polite"></div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const PT = {
+    title: "Ambiente", refresh: "Conferir de novo", send: "Levar para a conversa", loading: "Conferindo as ferramentas…", copy: "Copiar o comando", copied: "Copiado. Cole num terminal.", copyFail: "Não deu para copiar.",
+    ready: ["pronta", "prontas"], attention: ["ponto de atenção", "pontos de atenção"], missing: ["não instalada", "não instaladas"],
+    fix: "Resolva primeiro", agents: "CLIs dos agents", base: "Básico", languages: "Linguagens e serviços", system: "Windows",
+    restartName: ["Reabra o agent-vision", "1 ferramenta", "{0} ferramentas"], restart: "Instaladas depois que o daemon abriu, então os agents ainda não as veem. Feche o app, parando tudo, e abra de novo.",
+    outside_path: "Instalado, mas a pasta está fora do PATH: um agent que chamar pelo nome não o encontra.",
+    stub: "É só o atalho que abre a Microsoft Store. O programa não está instalado.",
+    notInstalled: "Não instalado", noVersion: "sem versão", admin: "Num PowerShell aberto como administrador.",
+    settings: {
+      execution_policy: ["Scripts do PowerShell", "Liberados ({0}).", "A política {0} bloqueia scripts, inclusive os atalhos que o npm cria."],
+      long_paths: ["Caminhos longos", "Ligados.", "Desligados: um arquivo com mais de 260 letras no caminho falha, comum em node_modules."],
+      developer_mode: ["Links simbólicos", "O Modo de Desenvolvedor está ligado.", "O Modo de Desenvolvedor está desligado: criar um link pede administrador."],
+      python3_alias: ["Comando python3", "Sem atalho no caminho.", "Abre a Microsoft Store em vez do Python. Desligue python3.exe em Aliases de execução do aplicativo."],
+      dead_folders: ["Pastas do PATH", "Todas existem.", "Estas não existem mais:\n{0}"],
+    },
+    message: "Este é o diagnóstico do meu Windows pelo plugin Ambiente. Me ajude a resolver o que precisa de atenção, e peça antes de instalar ou mudar algo:\n",
+  };
+  const EN = {
+    title: "Environment", refresh: "Check again", send: "Take to the conversation", loading: "Checking the tools…", copy: "Copy command", copied: "Copied. Paste it into a terminal.", copyFail: "Could not copy.",
+    ready: ["ready", "ready"], attention: ["thing to fix", "things to fix"], missing: ["not installed", "not installed"],
+    fix: "Fix first", agents: "Agent CLIs", base: "Basics", languages: "Languages and services", system: "Windows",
+    restartName: ["Reopen agent-vision", "1 tool", "{0} tools"], restart: "Installed after the daemon started, so agents cannot see them yet. Close the app, stopping everything, and open it again.",
+    outside_path: "Installed, but its folder is not in the PATH: an agent calling it by name will not find it.",
+    stub: "Only the shortcut that opens the Microsoft Store. The program is not installed.",
+    notInstalled: "Not installed", noVersion: "no version", admin: "In a PowerShell opened as administrator.",
+    settings: {
+      execution_policy: ["PowerShell scripts", "Allowed ({0}).", "The {0} policy blocks scripts, including the shortcuts npm creates."],
+      long_paths: ["Long paths", "On.", "Off: a file whose path is over 260 characters fails, which is common in node_modules."],
+      developer_mode: ["Symbolic links", "Developer Mode is on.", "Developer Mode is off: creating a link asks for an administrator."],
+      python3_alias: ["python3 command", "No shortcut in the way.", "Opens the Microsoft Store instead of Python. Turn off python3.exe in App execution aliases."],
+      dead_folders: ["PATH folders", "All of them exist.", "These no longer exist:\n{0}"],
+    },
+    message: "This is the diagnosis of my Windows from the Environment plugin. Help me fix what needs attention, and ask before installing or changing anything:\n",
+  };
+  let T = PT, found = null, failure = "", busy = false;
+  const $ = (id) => document.getElementById(id);
+  const ICON = { ok: "M5 12l5 5L20 7", warn: "M12 4l9 16H3zM12 10v4M12 17v.01", bad: "M12 4l9 16H3zM12 10v4M12 17v.01", off: "M6 12h12" };
+  /** Tudo o que vem do computador entra como texto, nunca como HTML. */
+  function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children.filter((child) => child != null));
+    return node;
+  }
+  function icon(kind) {
+    const box = el("span");
+    box.innerHTML = `<svg class="${kind}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[kind]}"/></svg>`;
+    return box.firstChild;
+  }
+  /** O `execCommand` cobre a tela isolada, onde a área de transferência pode ser negada. */
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const area = el("textarea", { value: text });
+      document.body.append(area);
+      area.select();
+      const done = document.execCommand("copy");
+      area.remove();
+      if (!done) return av.toast(T.copyFail, { error: true });
+    }
+    av.toast(T.copied);
+  }
+  function command(text) {
+    const button = el("button", { className: "icon", title: T.copy, onclick: () => void copy(text) });
+    button.setAttribute("aria-label", `${T.copy}: ${text}`);
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>';
+    return el("div", { className: "cmd" }, el("code", { textContent: text }), el("ui-button", {}, button));
+  }
+  const row = (kind, name, side, detail, fix) => el("li", {}, icon(kind),
+    el("div", { className: "text" }, el("div", { className: "line" }, el("b", { textContent: name }), side ? el("span", { textContent: side }) : null), detail ? el("p", { textContent: detail }) : null, fix ? command(fix) : null));
+  const section = (title, rows) => rows.length ? el("section", {}, el("h2", { textContent: title }), el("ul", {}, ...rows)) : null;
+
+  const broken = (tool) => ["restart", "outside_path", "stub"].includes(tool.state);
+  function toolRow(tool) {
+    if (tool.state === "ok") return row("ok", tool.name, tool.version ?? T.noVersion, tool.path);
+    if (tool.state === "missing") return row("off", tool.name, T.notInstalled, "", tool.install);
+    return row("warn", tool.name, tool.version ?? "", `${T[tool.state]}${tool.state === "stub" ? "" : `\n${tool.path}`}`, tool.state === "stub" ? tool.install : "");
+  }
+  /** Um aviso só para todas: o que resolve uma resolve as outras. */
+  function restartRow(tools) {
+    if (!tools.length) return null;
+    const [name, one, many] = T.restartName;
+    return row("warn", name, tools.length === 1 ? one : many.replace("{0}", tools.length), `${T.restart}\n${tools.map((tool) => [tool.name, tool.version].filter(Boolean).join(" ")).join(" · ")}`);
+  }
+  function settingRow(setting) {
+    const [name, good, bad] = T.settings[setting.id] ?? [setting.id, "", ""];
+    const text = (setting.ok ? good : bad).replace("{0}", () => setting.detail);
+    return row(setting.ok ? "ok" : "warn", name, "", setting.ok || !setting.admin ? text : `${text}\n${T.admin}`, setting.ok ? "" : setting.fix);
+  }
+  function draw() {
+    $("title").textContent = T.title;
+    $("system").textContent = found?.windows ?? "";
+    for (const [id, text] of [["refresh", T.refresh], ["send", T.send]]) { $(id).title = text; $(id).setAttribute("aria-label", text); }
+    $("refresh").disabled = busy;
+    $("refresh").classList.toggle("spin", busy);
+    $("send").disabled = !found;
+    if (failure || !found) return $("body").replaceChildren(el("p", { className: `note${failure ? " bad" : ""}`, textContent: failure || T.loading }));
+    const { tools, settings } = found;
+    const attention = tools.filter(broken), off = settings.filter((s) => !s.ok);
+    const late = attention.filter((t) => t.state === "restart");
+    const ready = tools.filter((t) => t.state === "ok").length, missing = tools.filter((t) => t.state === "missing").length, wrong = attention.length - late.length + (late.length ? 1 : 0) + off.length;
+    const total = (kind, n, words) => n ? el("div", {}, icon(kind), el("span", {}, el("b", { textContent: n }), ` ${words[n === 1 ? 0 : 1]}`)) : null;
+    const group = (id) => section(T[id], tools.filter((t) => t.group === id && !broken(t)).sort((a, b) => (a.state === "missing") - (b.state === "missing")).map(toolRow));
+    $("body").replaceChildren(...[
+      el("div", { className: "sum" }, total("ok", ready, T.ready), total("warn", wrong, T.attention), total("off", missing, T.missing)),
+      section(T.fix, [restartRow(late), ...attention.filter((t) => !late.includes(t)).map(toolRow), ...off.map(settingRow)].filter(Boolean)),
+      group("agents"), group("base"), group("languages"),
+      section(T.system, settings.filter((s) => s.ok).map(settingRow)),
+    ].filter(Boolean));
+  }
+  async function load() {
+    if (busy) return;
+    busy = true;
+    draw();
+    try { found = await av.call("state", {}); failure = ""; } catch (error) { failure = error.message; }
+    busy = false;
+    draw();
+  }
+  $("refresh").onclick = () => void load();
+  $("send").onclick = () => {
+    const lines = [found.windows, ...found.tools.map((t) => `- ${t.name}: ${t.state}${t.version ? ` ${t.version}` : ""}`), ...found.settings.map((s) => `- ${s.id}: ${s.ok ? "ok" : "off"}`)];
+    void av.message(T.message + lines.join("\n")).catch((error) => av.toast(error.message, { error: true }));
+  };
+  av.on("context", (context) => {
+    T = (context.locale ?? "pt-BR").startsWith("pt") ? PT : EN;
+    document.documentElement.lang = context.locale ?? "pt-BR";
+    draw();
+  });
+  void av.ready.then(load);
+})();
+</script>
+</body>
+</html>

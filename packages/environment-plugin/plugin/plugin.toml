@@ -1,0 +1,17 @@
+id = "environment"
+name = "Ambiente"
+version = "0.1.0"
+description = "O que os agents enxergam neste Windows: ferramentas, PATH e configurações que atrapalham. Só leitura."
+api = 1
+# No Windows, o daemon roda o `bin/environment.exe`. No Linux o plugin só diz que é para Windows.
+command = ["bin/environment"]
+
+[contributes]
+tools = true
+actions = [
+  { id = "environment", label = "Ambiente", location = "screen", icon = "list_checks", window = true, side = "right" }
+]
+
+[permissions]
+network = false
+scopes = []

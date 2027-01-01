@@ -57,6 +57,8 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 | [Explorador de arquivos](packages/explorer-plugin) | plugin com a árvore dos arquivos dos projetos |
 | [Git](packages/git-plugin) | plugin com as mudanças do projeto e o grafo dos commits |
 | [Pesquisar](packages/search-plugin) | plugin que pesquisa e substitui texto nos projetos |
+| [Ambiente](packages/environment-plugin) | plugin que mostra quais ferramentas os agents acham no Windows e o que atrapalha; só para Windows |
+| [Portas](packages/ports-plugin) | plugin que mostra quem ocupa cada porta e encerra o programa a seu pedido; só para Windows |
 | [ai-memory](packages/ai-memory-plugin) | plugin que leva aos agents a memória do projeto, guardada num servidor do ai-memory |
 | [Artificial Analysis](packages/artificial-analysis-plugin) | plugin com as notas e os preços dos modelos do Artificial Analysis |
 | [Dify](packages/dify-plugin) | plugin que roda os apps do seu Dify e avisa os bots quando um deles termina |

@@ -25,9 +25,9 @@ scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede 
 fontes/                os geradores do Espaço e dos mascotes; a versão em pixel art dos seis que vinham no app (`*-pixel.png`) veio pronta de lá. Não edite as imagens deles à mão
 fontes/plugins/<id>/   os testes de cada plugin, a fonte da tela do Excalidraw e o gerador dos ícones do Explorador; o código fica em packages/<id>-plugin/plugin/
 fontes/plugins/dify/ponta-a-ponta.py  prova num daemon temporário que um workflow chama o Dify e o Dify dispara um workflow; leva um minuto e fica fora da CI
-fontes/plugins/{git,search}/  o código em Rust do Git e do Pesquisar, cada um com a cópia do SDK em `sdk/`
-fontes/plugins/compilar.sh  compila um deles e grava os binários no pacote; mudou o código? rode-o
-fontes/plugins/telas/  os testes das telas do Explorador, do Git e do Pesquisar, com o app simulado
+fontes/plugins/{git,search,environment,ports}/  o código em Rust do Git, do Pesquisar, do Ambiente e do Portas (os dois últimos só funcionam no Windows), cada um com a cópia do SDK em `sdk/`
+fontes/plugins/compilar.sh  compila um deles e grava os binários no pacote; mudou o código? rode-o. Sem um Ubuntu, o job **Conferir os programas em Rust** do PR guarda os dele no artefato `programas`
+fontes/plugins/telas/  os testes das telas do Explorador, do Git, do Pesquisar, do Ambiente e do Portas, com o app simulado
 fontes/plugins/telas/kit.js  o kit de interface do app (`app/src/plugin-kit` do agent-vision), que o teste põe na tela de quem o pede; é gerado
 .agents/skills/plugin-da-loja/  o que existe para construir um plugin; `.claude/skills` tem só um link para ela, porque o Claude Code não lê `.agents`
 rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
@@ -57,6 +57,8 @@ rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 python3 -m unittest discover -s tests
 fontes/plugins/compilar.sh git --check
 fontes/plugins/compilar.sh search --check
+fontes/plugins/compilar.sh environment --check
+fontes/plugins/compilar.sh ports --check
 python3 scripts/store.py check
 python3 scripts/check_workflows.py "$(command -v av)"
 node fontes/espaco.mjs --check

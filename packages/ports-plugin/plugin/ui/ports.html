@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<!-- Os componentes `ui-*`, o tema e a ponte `av` vêm do app (kit de interface, docs/referencia/extensoes.md do agent-vision). -->
+<meta name="agent-vision-ui" content="1" />
+<title>Portas</title>
+<style>
+  .g { --warn: #9a6700; --bad: #ad0707; display: flex; flex-direction: column; height: 100%; font-size: .875rem; line-height: 1.45; }
+  [data-theme="dark"] .g { --warn: #e2b340; --bad: #e06c5a; }
+  .g svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .head { display: flex; align-items: center; gap: 6px; padding: 10px 12px 8px; }
+  .head ui-input { flex: 1; min-width: 0; } .head input { width: 100%; height: 30px; }
+  .g .icon { width: 28px; height: 28px; min-height: 0; padding: 0; flex-shrink: 0; border-color: transparent; background: transparent; box-shadow: none; }
+  .g .icon:hover:not(:disabled) { background: var(--ui-muted); }
+  .body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 12px 16px; }
+  section + section { margin-top: 16px; }
+  h2 { display: flex; gap: 6px; margin: 0 0 4px; font-size: .75rem; font-weight: 600; color: var(--ui-muted-foreground); } h2 span { font-weight: 400; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--ui-border); }
+  .port { width: 3.4rem; flex-shrink: 0; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .text { flex: 1; min-width: 0; }
+  .line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; } .line b { font-weight: 500; } .line span { color: var(--ui-muted-foreground); font-size: .75rem; white-space: nowrap; }
+  .line .open { color: var(--warn); }
+  .text p { margin: 1px 0 0; color: var(--ui-muted-foreground); font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g .stop { height: 28px; min-height: 0; padding: 0 10px; flex-shrink: 0; font-size: .75rem; }
+  .note { padding: 24px 4px; color: var(--ui-muted-foreground); } .bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="g">
+  <div class="head">
+    <ui-input><input id="filter" type="search" spellcheck="false" autocomplete="off" /></ui-input>
+    <ui-button><button class="icon" id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6" /></svg></button></ui-button>
+  </div>
+  <div class="body" id="body"></div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const PT = {
+    filter: "Porta ou programa", refresh: "Atualizar", loading: "Lendo as portas…", none: "Nenhuma porta com “{0}”. Ela está livre.", empty: "Nenhuma porta em uso.",
+    dev: "Desenvolvimento", app: "Outros programas", agent_vision: "agent-vision", system: "Windows",
+    exposed: "aceita outros computadores", ago: "há {0}", units: ["min", "h", "d"], now: "agora",
+    stop: "Encerrar", stopLabel: "Encerrar {0}, porta {1}", ask: "Encerrar {0}?", askText: "O programa na porta {0} (PID {1}) fecha na hora, sem salvar nada.", also: " Ele também ocupa: {0}.", cancel: "Cancelar", stopped: "{0} encerrado. A porta {1} está livre.",
+  };
+  const EN = {
+    filter: "Port or program", refresh: "Refresh", loading: "Reading the ports…", none: "No port matches “{0}”. It is free.", empty: "No ports in use.",
+    dev: "Development", app: "Other programs", agent_vision: "agent-vision", system: "Windows",
+    exposed: "open to other computers", ago: "{0} ago", units: ["min", "h", "d"], now: "now",
+    stop: "Stop", stopLabel: "Stop {0}, port {1}", ask: "Stop {0}?", askText: "The program on port {0} (PID {1}) closes right away, without saving anything.", also: " It also uses: {0}.", cancel: "Cancel", stopped: "{0} stopped. Port {1} is free.",
+  };
+  const EVERY = 5000;
+  let T = PT, ports = null, failure = "", busy = false, drawn = "";
+  const $ = (id) => document.getElementById(id);
+  const fmt = (text, ...args) => text.replace(/\{(\d)\}/g, (_, i) => args[i]);
+  /** Tudo o que vem do computador entra como texto, nunca como HTML. */
+  function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children.filter((child) => child != null));
+    return node;
+  }
+  const title = (entry) => entry.name.replace(/\.exe$/i, "");
+  function age(started) {
+    if (!started) return "";
+    const minutes = Math.floor((Date.now() - started) / 60000);
+    if (minutes < 1) return T.now;
+    return fmt(T.ago, minutes < 60 ? `${minutes} ${T.units[0]}` : minutes < 1440 ? `${Math.floor(minutes / 60)} ${T.units[1]}` : `${Math.floor(minutes / 1440)} ${T.units[2]}`);
+  }
+  async function stop(entry) {
+    const others = ports.filter((other) => other.pid === entry.pid && other.port !== entry.port).map((other) => other.port);
+    const text = fmt(T.askText, entry.port, entry.pid) + (others.length ? fmt(T.also, others.join(", ")) : "");
+    if (!(await av.confirm({ title: fmt(T.ask, title(entry)), text, action: T.stop, cancel: T.cancel, danger: true }))) return;
+    try {
+      await av.call("stop", { pid: entry.pid, started: entry.started, port: entry.port });
+      av.toast(fmt(T.stopped, title(entry), entry.port));
+    } catch (error) { av.toast(error.message, { error: true }); }
+    await load();
+  }
+  /** O comando sem o caminho do programa, que já está no nome: sobra o script e a porta. O inteiro fica na dica. */
+  const short = (command) => command.replace(/^("[^"]*"|\S+)\s*/, "") || command;
+  function row(entry) {
+    const may = (entry.kind === "dev" || entry.kind === "app") && entry.started;
+    const button = may ? el("button", { className: "stop", textContent: T.stop, onclick: () => void stop(entry) }) : null;
+    button?.setAttribute("aria-label", fmt(T.stopLabel, title(entry), entry.port));
+    const detail = entry.kind === "system" ? "" : entry.command ?? entry.path ?? "";
+    return el("li", {}, el("span", { className: "port", textContent: entry.port }),
+      el("div", { className: "text" },
+        el("div", { className: "line" }, el("b", { textContent: title(entry) }), el("span", { textContent: [`PID ${entry.pid}`, age(entry.started)].filter(Boolean).join(" · ") }), entry.exposed && entry.kind !== "system" ? el("span", { className: "open", textContent: T.exposed }) : null),
+        detail ? el("p", { textContent: entry.command ? short(detail) : detail, title: detail }) : null),
+      button ? el("ui-button", {}, button) : null);
+  }
+  function draw() {
+    $("filter").placeholder = T.filter;
+    $("filter").setAttribute("aria-label", T.filter);
+    $("refresh").title = T.refresh;
+    $("refresh").setAttribute("aria-label", T.refresh);
+    const query = $("filter").value.trim().toLowerCase();
+    // Redesenhar sem mudança tiraria o foco de um botão a cada leitura.
+    const key = JSON.stringify([T === PT, query, failure, ports?.map((p) => [p.port, p.pid, p.exposed, age(p.started)])]);
+    if (key === drawn) return;
+    drawn = key;
+    const note = (text, bad) => $("body").replaceChildren(el("p", { className: `note${bad ? " bad" : ""}`, textContent: text }));
+    if (failure) return note(failure, true);
+    if (!ports) return note(T.loading);
+    const shown = ports.filter((p) => !query || String(p.port).startsWith(query) || p.name.toLowerCase().includes(query) || (p.command ?? "").toLowerCase().includes(query));
+    if (!shown.length) return note(query ? fmt(T.none, $("filter").value.trim()) : T.empty);
+    $("body").replaceChildren(...["dev", "app", "agent_vision", "system"].map((kind) => [kind, shown.filter((p) => p.kind === kind)]).filter(([, list]) => list.length)
+      .map(([kind, list]) => el("section", {}, el("h2", {}, T[kind], el("span", { textContent: list.length })), el("ul", {}, ...list.map(row)))));
+  }
+  async function load() {
+    if (busy) return;
+    busy = true;
+    try { ({ ports } = await av.call("state", {})); failure = ""; } catch (error) { failure = error.message; }
+    busy = false;
+    draw();
+  }
+  $("refresh").onclick = () => void load();
+  $("filter").oninput = draw;
+  setInterval(() => { if (!document.hidden) void load(); }, EVERY);
+  av.on("context", (context) => {
+    T = (context.locale ?? "pt-BR").startsWith("pt") ? PT : EN;
+    document.documentElement.lang = context.locale ?? "pt-BR";
+    draw();
+  });
+  void av.ready.then(load);
+})();
+</script>
+</body>
+</html>
