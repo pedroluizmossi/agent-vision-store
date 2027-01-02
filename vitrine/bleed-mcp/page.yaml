@@ -4,6 +4,8 @@ about:
 uses:
   - pt: "Funciona sem conta e sem chave."
     en: "Works without an account or a key."
+  - pt: "Para mexer num arquivo já aberto, copie o código em Agents, Connect agent, e cole na conversa."
+    en: "To work on a file you have open, copy the code in Agents, Connect agent, and paste it in the chat."
   - pt: "O agent vê a imagem do que desenhou e pode corrigir."
     en: "The agent sees an image of what it drew and can fix it."
   - pt: "O editor precisa ficar aberto no navegador enquanto o agent trabalha."
@@ -13,15 +15,17 @@ uses:
   - pt: "São 112 ferramentas. Desligue a conexão quando não estiver desenhando."
     en: "It has 112 tools. Turn the connection off when you are not designing."
 cover:
-  kind: question
-  ask:
-    pt: "Faz um cartaz vermelho escrito Olá?"
-    en: "Can you make a red poster that says Hello?"
-  tool: "node_create_tree"
-  answer:
-    pt: "Pronto, o cartaz está aberto no Bleed"
-    en: "Done, the poster is open in Bleed"
+  kind: image
+  file: cover
+  alt:
+    pt: "O editor do Bleed, com a tela de um gravador e uma grade de cartões selecionada"
+    en: "The Bleed editor, showing a recorder app with its card grid selected"
 changes:
+  - version: 1.1.0
+    date: 2027-01-02
+    notes:
+      - pt: "Aceita a chave do navegador (Pair browser), e a loja explica onde copiá-la. Continua funcionando sem ela."
+        en: "Accepts the browser key (Pair browser), and the store explains where to copy it. Still works without it."
   - version: 1.0.0
     date: 2027-01-02
     notes:

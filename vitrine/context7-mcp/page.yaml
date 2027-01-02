@@ -12,14 +12,11 @@ example:
     pt: "Chame queryClient.invalidateQueries({ queryKey: ['tarefas'] }) quando a gravação terminar."
     en: "Call queryClient.invalidateQueries({ queryKey: ['tasks'] }) once the save is done."
 cover:
-  kind: question
-  ask:
-    pt: "Como atualizo a lista no TanStack Query v5?"
-    en: "How do I refresh a list in TanStack Query v5?"
-  tool: "query-docs"
-  answer:
-    pt: "invalidateQueries({ queryKey: ['tarefas'] })"
-    en: "invalidateQueries({ queryKey: ['tasks'] })"
+  kind: image
+  file: cover
+  alt:
+    pt: "O cartaz do Context7: documentação atual para agents de IA"
+    en: "The Context7 banner: up-to-date docs for AI agents"
 changes:
   - version: 1.0.0
     date: 2026-12-31

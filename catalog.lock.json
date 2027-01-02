@@ -65,6 +65,11 @@
       "sha256": "ecd17b87b8811b5b014fb66edd732682a527fa938e80f707ba40d57f52e3e0c6",
       "size": 10263,
       "min_app": "0.42.0"
+    },
+    "1.1.0": {
+      "sha256": "aaa95a359669a729269016dd72c5103e6e9fbfbfc2595008dd9811b9ee1dc517",
+      "size": 10263,
+      "min_app": "0.42.0"
     }
   },
   "bug-hunt-workflow": {

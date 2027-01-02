@@ -2,5 +2,16 @@
   "transport": {
     "kind": "http",
     "url": "https://bleed.build/mcp"
+  },
+  "credential": {
+    "var": "BLEED_BROWSER_KEY",
+    "target": {
+      "to": "bearer"
+    },
+    "optional": true,
+    "help": {
+      "pt": "Liga este navegador de vez. Em bleed.build/app, abra Agents, clique em Pair browser e em Copy key: ela começa com bdk_. O código bdp_ vale por poucas horas: cole-o na conversa com o agent, não aqui.",
+      "en": "Pairs this browser for good. In bleed.build/app, open Agents, click Pair browser, then Copy key: it starts with bdk_. The bdp_ code lasts only a few hours: paste it in the chat with the agent, not here."
+    }
   }
 }
