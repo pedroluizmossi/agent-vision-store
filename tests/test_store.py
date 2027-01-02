@@ -149,10 +149,40 @@ class Theme(Base):
         data["colors"]["css"] = data["colors"].pop("ring")
         found = theme.problems(data)
         self.assertEqual(found, ["falta a cor `ring`", "cor desconhecida `css`"])
-        self.assertEqual(theme.problems([]), ["o arquivo do tema tem só o campo `colors`"])
+        self.assertEqual(theme.problems([]), ["o arquivo do tema tem o campo `colors` e pode ter `code`, `terminal` e `style`"])
 
 
 class Lock(Base):
+    def test_o_tema_pode_trazer_codigo_terminal_e_estilo(self):
+        path, manifest = self.package / "theme.json", self.package / "package.yaml"
+        data = json.loads(path.read_text())
+        # Texto escuro no claro e claro no escuro: passa em todo fundo.
+        readable = ["oklch(0.3 0.05 250)", "oklch(0.92 0.03 250)"]
+        full = data | {"code": dict.fromkeys(theme.CODE, readable), "terminal": dict.fromkeys(theme.TERMINAL, readable), "style": {"radius": "none", "text-font": "ui"}}
+        self.assertEqual(theme.problems(full), [])
+        self.assertEqual(theme.problems(data, newer=False), [])
+        for change, reason in (
+            ({"code": {**full["code"], "comment": ["red", "red"]}}, "`code.comment` precisa de duas cores"),
+            ({"code": {"comment": readable}}, "falta a cor `code.keyword`"),
+            ({"code": []}, "`code` é um mapa de cores"),
+            ({"code": {**full["code"], "tag": readable[::-1]}}, "`code.tag` sobre `background`"),
+            ({"terminal": {**full["terminal"], "red": readable[::-1]}}, "`terminal.red` sobre `background`"),
+            ({"style": {"radius": "theme"}}, "`style.radius`: use none, sm, md"),
+            ({"style": {"radius": ["none"]}}, "`style.radius`: use"),
+            ({"style": {"cursor": "x"}}, "estilo desconhecido `cursor`"),
+            ({"css": "x"}, "pode ter `code`, `terminal` e `style`"),
+        ):
+            with self.subTest(reason):
+                self.assertIn(reason, "\n".join(theme.problems(full | change)))
+        # O preto some no escuro, e é assim mesmo.
+        self.assertEqual(theme.problems(full | {"terminal": {**full["terminal"], "black": [readable[0], "oklch(0.25 0.02 250)"]}}), [])
+        path.write_text(json.dumps(full))
+        with self.assertRaisesRegex(store.StoreError, "só existem a partir do agent-vision 0.48.0"):
+            store.load(self.package)
+        manifest.write_text(manifest.read_text().replace("min_app: 0.41.0", "min_app: 0.48.0"))
+        _, _, [item] = store.load(self.package)
+        self.assertEqual({name: item[name] for name in full}, full)
+
     def test_mudar_sem_subir_a_versao_e_recusado(self):
         self.change("package.yaml", "Branco gelado", "Branco frio")
         self.refused("o conteúdo mudou e a versão continua 1.0.0")
