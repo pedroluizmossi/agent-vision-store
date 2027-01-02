@@ -64,6 +64,7 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 | [Kit do Dify](packages/dify-kit) | duas skills e um preset para instalar o Dify e criar fluxos nele |
 | [Context7](packages/context7-mcp) | servidor MCP com a documentação atual das bibliotecas; funciona sem chave |
 | [DeepWiki](packages/deepwiki-mcp) | servidor MCP que responde sobre repositórios públicos do GitHub |
+| [Bleed](packages/bleed-mcp) | servidor MCP para o agent desenhar no Bleed, um editor de design no navegador; funciona sem chave |
 | [Conventional Commits](packages/conventional-commits-skill) | skill para escrever mensagens de commit no padrão |
 | [Decisões de arquitetura](packages/adr-kit) | uma skill e um preset para registrar por que o projeto é como é |
 | [Quiet: notas para agents](packages/quiet-kit) | duas skills e um preset para ler, escrever e desenhar nas notas do Quiet |

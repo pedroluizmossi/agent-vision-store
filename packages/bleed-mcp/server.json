@@ -1,0 +1,6 @@
+{
+  "transport": {
+    "kind": "http",
+    "url": "https://bleed.build/mcp"
+  }
+}
