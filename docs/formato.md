@@ -79,7 +79,27 @@ O `theme.json` tem dez cores, cada uma com a do modo claro primeiro e a do escur
 | `border`, `input`, `ring` | as divisórias, a borda dos campos e o foco do teclado |
 
 A cor é sempre `oklch(L C H)`, com até quatro casas (duas no matiz) e sem transparência. É o formato do app, e só aceitar números impede que
-uma cor vire outra regra de CSS. Cantos, fontes e densidade não fazem parte do tema: são escolhas da pessoa nas Configurações.
+uma cor vire outra regra de CSS.
+
+A partir do `min_app` `0.48.0`, o tema pode trazer mais três partes, todas opcionais:
+
+| Parte | O que tem |
+| --- | --- |
+| `code` | as cores do código: `comment`, `keyword`, `string`, `constant`, `function` (e tipos), `variable` e `tag` |
+| `terminal` | as 16 do terminal: `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white` e as mesmas com `bright-` |
+| `style` | o estilo que o tema sugere, como `{ "radius": "none", "code-font": "jetbrains-mono" }`. O app oferece, e a pessoa decide |
+
+`code` e `terminal` vêm inteiros, com a cor do claro e a do escuro. Sem eles, o código e o terminal ficam com as cores do app. O `style` aceita só estas opções:
+
+| Opção | Valores |
+| --- | --- |
+| `shape` | `flat`, `relief`, `pixel` |
+| `radius` | `none`, `sm`, `md` |
+| `density` | `comfortable`, `compact` |
+| `panes` | `separated`, `joined` |
+| `title-font`, `figure-font`, `ui-font`, `text-font`, `code-font` | as fontes do app: a lista está em `FONTS`, em `scripts/theme.py`. `text-font` aceita também `ui`, a mesma da interface |
+
+O jeito mais fácil de fazer o arquivo é pelo app: **Criar tema**, em Configurações → Aparência, e depois **Exportar esta aparência**.
 
 O contraste é conferido nos dois modos, sobre `background`, `surface` e `muted`:
 
@@ -89,6 +109,8 @@ O contraste é conferido nos dois modos, sobre `background`, `surface` e `muted`
 | Texto sobre os fundos tingidos com o destaque (5% e 10%) | 4,5:1 |
 | Borda dos campos e foco | 3:1 |
 | Cores de estado e de marca, que são do app | 3:1 |
+| Cores do código, e os comentários | 4,5:1 e 3:1 |
+| Cores do terminal, só sobre `background`. Não contam os brancos no claro nem os pretos no escuro | 3:1 |
 
 As cores do app estão em `rules/app-colors.json`, copiadas do `app/src/index.css` do agent-vision. Se elas mudarem lá, atualize aqui.
 

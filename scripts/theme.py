@@ -11,6 +11,20 @@ MODES = ("claro", "escuro")
 COLORS = ("background", "foreground", "muted", "muted-foreground", "border", "input", "surface", "primary", "primary-foreground", "ring")
 # Só números: uma cor nunca vira outra coisa quando o app a escreve no CSS.
 COLOR = re.compile(r"oklch\((\d(?:\.\d{1,4})?) (\d(?:\.\d{1,4})?) (\d{1,3}(?:\.\d{1,2})?)\)")
+# As partes que um tema pode trazer além das cores, e a versão do agent-vision que as conhece.
+PARTS_APP = "0.48.0"
+CODE = ("comment", "keyword", "string", "constant", "function", "variable", "tag")
+HUES = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
+TERMINAL = (*HUES, *(f"bright-{hue}" for hue in HUES))
+# Tons que os programas usam como fundo ou texto apagado: os brancos no modo claro e os pretos no escuro.
+FAINT = (("white", "bright-white"), ("black", "bright-black"))
+FONTS = ("geist", "inter", "roboto", "plex-sans", "atkinson", "barlow", "overpass", "jersey", "source-serif", "newsreader", "literata",
+         "geist-mono", "jetbrains-mono", "plex-mono", "dseg")
+# O estilo que o tema sugere: as opções do app e os valores de cada uma (`STYLE`, em `crates/core/src/packages/look.rs`).
+STYLE = {
+    "shape": ("flat", "relief", "pixel"), "radius": ("none", "sm", "md"), "density": ("comfortable", "compact"), "panes": ("separated", "joined"),
+    "title-font": FONTS, "figure-font": FONTS, "ui-font": FONTS, "text-font": (*FONTS, "ui"), "code-font": FONTS,
+}
 FACES = ("background", "surface", "muted")
 TEXTS = ("foreground", "muted-foreground", "primary")
 # As cores de estado e de marca são do app, e o tema não as troca. Nos temas do app elas nunca ficam abaixo de 3:1.
@@ -50,22 +64,44 @@ def tint(primary, base, share, boost, cap):
     return (light, min(primary[1] * share * boost, cap), primary[2])
 
 
-def problems(theme):
-    """O que impede o tema de entrar no catálogo; vazio quando está tudo certo."""
-    if not isinstance(theme, dict) or set(theme) != {"colors"} or not isinstance(theme["colors"], dict):
-        return ["o arquivo do tema tem só o campo `colors`"]
-    colors = theme["colors"]
-    found = [f"falta a cor `{name}`" for name in COLORS if name not in colors]
-    found += [f"cor desconhecida `{name}`" for name in colors if name not in COLORS]
+def read_colors(colors, names, where=""):
+    """As cores lidas, e o que há de errado nelas. `where` é o começo do nome nas mensagens."""
+    if not isinstance(colors, dict):
+        return {}, [f"`{where[:-1]}` é um mapa de cores"]
+    found = [f"falta a cor `{where}{name}`" for name in names if name not in colors]
+    found += [f"cor desconhecida `{where}{name}`" for name in colors if name not in names]
     read = {}
-    for name in COLORS:
+    for name in names:
         pair = colors.get(name)
         if pair is None:
             continue
         values = [parse(color) for color in pair] if isinstance(pair, list) and len(pair) == 2 else [None]
         if None in values:
-            found.append(f"`{name}` precisa de duas cores `oklch(L C H)`, a do modo claro e a do escuro")
+            found.append(f"`{where}{name}` precisa de duas cores `oklch(L C H)`, a do modo claro e a do escuro")
         read[name] = values
+    return read, found
+
+
+def problems(theme, newer=True):
+    """O que impede o tema de entrar no catálogo; vazio quando está tudo certo. `newer`: o `min_app` já conhece as partes opcionais."""
+    parts = {"code": CODE, "terminal": TERMINAL}
+    if not isinstance(theme, dict) or not {"colors"} <= set(theme) <= {"colors", *parts, "style"} or not isinstance(theme["colors"], dict):
+        return ["o arquivo do tema tem o campo `colors` e pode ter `code`, `terminal` e `style`"]
+    read, found = read_colors(theme["colors"], COLORS)
+    extra = {}
+    for part, names in parts.items():
+        if part in theme:
+            extra[part], wrong = read_colors(theme[part], names, f"{part}.")
+            found += wrong
+    if "style" in theme:
+        style = theme["style"]
+        if not isinstance(style, dict) or not style:
+            found.append("`style` é um mapa com pelo menos uma opção")
+        else:
+            found += [f"`style.{key}`: use {', '.join(STYLE[key])}" if key in STYLE else f"estilo desconhecido `{key}`; aceitos: {', '.join(STYLE)}"
+                      for key, value in style.items() if value not in STYLE.get(key, ())]
+    if not newer and set(theme) != {"colors"}:
+        found.append(f"`code`, `terminal` e `style` só existem a partir do agent-vision {PARTS_APP}: suba o `min_app` do package.yaml")
     if found:
         return found
     app = json.loads(APP_COLORS.read_text(encoding="utf-8"))["colors"]
@@ -79,6 +115,8 @@ def problems(theme):
             for share, boost, cap in ((0.05, 1.3, 0.045), (0.1, 1.5, 0.07)):
                 fill = tint(color["primary"], color[face], share, boost, cap)
                 pairs += [(text, color[text], f"{face} com {share:.0%} de destaque", fill, 4.5) for text in ("foreground", "muted-foreground")]
+        pairs += [(f"code.{name}", values[mode], face, color[face], 3 if name == "comment" else 4.5) for name, values in extra.get("code", {}).items() for face in FACES]
+        pairs += [(f"terminal.{name}", values[mode], "background", color["background"], 3) for name, values in extra.get("terminal", {}).items() if name not in FAINT[mode]]
         for text, one, face, other, least in pairs:
             ratio = contrast(one, other)
             if ratio < least:

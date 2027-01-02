@@ -102,7 +102,7 @@ def files_of(folder):
 # Um leitor por tipo: recebe o JSON do item e as imagens ao lado dele (nome e bytes) e devolve os problemas, o que vai para o índice
 # e as imagens que o item usa.
 TYPES = {
-    "theme": lambda data, images: (theme.problems(data), {"colors": data.get("colors")} if isinstance(data, dict) else {}, set()),
+    "theme": lambda data, images: (theme.problems(data), {name: data[name] for name in ("colors", "code", "terminal", "style") if name in data} if isinstance(data, dict) else {}, set()),
     "skin": art.skin,
     "mascot": art.mascot,
 }
@@ -123,7 +123,7 @@ def kind(item_type):
     return "look" if item_type in TYPES or item_type == ICON else "guide" if item_type in GUIDES else item_type
 
 
-def read_item(item, files):
+def read_item(item, files, min_app):
     """O JSON de um item, conferido pelo leitor do tipo dele: os problemas, o que vai para o índice e os arquivos que ele usa."""
     if not {"type", "id", "path"} <= set(item) <= {"type", "id", "path", "name"}:
         return ["o item tem os campos `type`, `id` e `path`, e `name` se não usar o nome do pacote"], {}, set()
@@ -140,6 +140,8 @@ def read_item(item, files):
     prefix = f"{folder}/" if folder else ""
     images = {name[len(prefix):]: data for name, data in files.items() if name.startswith(prefix) and "/" not in name[len(prefix):]}
     found, extra, used = TYPES[item["type"]](data, images)
+    if item["type"] == "theme" and not found and len(data) > 1 and SEMVER.fullmatch(str(min_app)):
+        found = theme.problems(data, newer=number(min_app) >= number(theme.PARTS_APP))
     if item["type"] != "theme":
         extra = {"path": folder, **extra}
     if "name" in item:
@@ -248,7 +250,7 @@ def load(folder):
             elif item["type"] == ICON:
                 wrong, extra, paths = read_icon(item, by_name, manifest["min_app"])
             else:
-                wrong, extra, paths = read_item(item, by_name) if item["type"] in TYPES else read_owned(item, by_name)
+                wrong, extra, paths = read_item(item, by_name, manifest["min_app"]) if item["type"] in TYPES else read_owned(item, by_name)
             found += wrong
             used |= paths
             items.append({"type": item["type"], "id": item["id"], **extra})
