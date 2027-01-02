@@ -13,14 +13,11 @@ uses:
   - pt: "São 112 ferramentas. Desligue a conexão quando não estiver desenhando."
     en: "It has 112 tools. Turn the connection off when you are not designing."
 cover:
-  kind: question
-  ask:
-    pt: "Faz um cartaz vermelho escrito Olá?"
-    en: "Can you make a red poster that says Hello?"
-  tool: "node_create_tree"
-  answer:
-    pt: "Pronto, o cartaz está aberto no Bleed"
-    en: "Done, the poster is open in Bleed"
+  kind: image
+  file: cover
+  alt:
+    pt: "O nome Bleed em letras grandes, com uma gota vermelha de vidro"
+    en: "The name Bleed in large letters, with a red glass drop"
 changes:
   - version: 1.0.0
     date: 2027-01-02

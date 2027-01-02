@@ -7,14 +7,11 @@ uses:
   - pt: "Só enxerga repositórios públicos."
     en: "Only sees public repositories."
 cover:
-  kind: question
-  ask:
-    pt: "Como o axum junta dois Routers?"
-    en: "How does axum combine two Routers?"
-  tool: "ask_question"
-  answer:
-    pt: "Com Router::merge, na mesma raiz"
-    en: "With Router::merge, at the same root"
+  kind: image
+  file: cover
+  alt:
+    pt: "O cartaz do DeepWiki MCP, com o símbolo da Cognition"
+    en: "The DeepWiki MCP banner, with the Cognition symbol"
 changes:
   - version: 1.0.0
     date: 2026-12-31
