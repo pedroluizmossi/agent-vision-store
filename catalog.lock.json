@@ -18,6 +18,11 @@
       "sha256": "4d86dae14acf50d931289e0c16c439e86e032020da11cee902fff82fb335397c",
       "size": 40983,
       "min_app": "0.41.0"
+    },
+    "3.0.1": {
+      "sha256": "d99fd7b3d2102d75311594b3da217ad832f5ed6239e58b2966a3a0f8bfcbce54",
+      "size": 51223,
+      "min_app": "0.41.0"
     }
   },
   "anime-owl-icon": {

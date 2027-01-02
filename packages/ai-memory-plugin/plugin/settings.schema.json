@@ -20,7 +20,7 @@
       "type": "text",
       "default": "",
       "project_only": true,
-      "description": "Nome do projeto no ai-memory. Se vazio, usa o nome da pasta do projeto."
+      "description": "Nome do projeto no ai-memory. Se vazio, usa o mesmo nome dos hooks: o do .ai-memory.toml, o do remoto do git (dono-repositorio) ou o da pasta."
     }
   ]
 }

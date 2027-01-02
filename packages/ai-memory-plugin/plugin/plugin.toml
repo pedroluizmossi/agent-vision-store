@@ -1,6 +1,6 @@
 id = "ai-memory"
 name = "ai-memory"
-version = "3.0.0"
+version = "3.0.1"
 description = "Consulta e grava a memória de longo prazo do projeto pelo servidor MCP do ai-memory."
 api = 1
 command = ["/usr/bin/python3", "../main.py"]

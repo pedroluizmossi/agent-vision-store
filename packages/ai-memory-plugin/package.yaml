@@ -1,6 +1,6 @@
 schema: agent-vision/package@1
 id: ai-memory-plugin
-version: 3.0.0
+version: 3.0.1
 name: { pt: ai-memory, en: ai-memory }
 summary:
   pt: Consulta e grava a memória de longo prazo do projeto pelo servidor MCP do ai-memory

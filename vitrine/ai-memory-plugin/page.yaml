@@ -18,6 +18,13 @@ cover:
     pt: "Grátis acima de R$ 249, já com o desconto"
     en: "Free above $50, after the discount"
 changes:
+  - version: 3.0.1
+    date: 2027-01-01
+    notes:
+      - pt: "Cada projeto encontra a própria memória sem configurar o nome: o plugin usa o mesmo que os hooks do ai-memory."
+        en: "Each project finds its own memory without setting a name: the plugin uses the same one as the ai-memory hooks."
+      - pt: "Se não der para saber de quem é a memória, o plugin avisa e pede o nome em vez de abrir a de outro projeto."
+        en: "When it cannot tell whose memory it is, the plugin says so and asks for the name instead of opening another project's."
   - version: 3.0.0
     date: 2026-12-31
     notes:
