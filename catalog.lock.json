@@ -60,6 +60,13 @@
       "min_app": "0.41.0"
     }
   },
+  "bleed-mcp": {
+    "1.0.0": {
+      "sha256": "ecd17b87b8811b5b014fb66edd732682a527fa938e80f707ba40d57f52e3e0c6",
+      "size": 10263,
+      "min_app": "0.42.0"
+    }
+  },
   "bug-hunt-workflow": {
     "1.0.0": {
       "sha256": "9ec6a5ea89889d9e09c7e93064ab9f2eb308c97b1953d76822381c6a39cf5cc7",

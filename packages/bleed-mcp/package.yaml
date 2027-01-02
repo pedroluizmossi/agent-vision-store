@@ -1,0 +1,14 @@
+schema: agent-vision/package@1
+id: bleed-mcp
+version: 1.0.0
+name: { pt: "Bleed", en: "Bleed" }
+summary:
+  pt: "O agent desenha telas, cartazes e imagens no Bleed, um editor de design aberto no seu navegador"
+  en: "The agent designs screens, posters and images in Bleed, a design editor open in your browser"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - type: connection
+    id: bleed
+    path: server.json
